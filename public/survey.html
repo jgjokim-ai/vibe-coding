@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>만족도 조사 | D.CAMP 바이브코딩</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/sun-typeface/SUIT/fonts/variable/woff2/SUIT-Variable.css');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'SUIT Variable', 'Segoe UI', -apple-system, sans-serif;
+            background: #F5F1ED;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #595453;
+            line-height: 1.6;
+            letter-spacing: -0.16px;
+        }
+
+        .container {
+            background: #FFFFFF;
+            border-radius: 8px;
+            padding: 48px 40px;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .header .brand {
+            font-size: 13px;
+            font-weight: 700;
+            color: #FF5E27;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            color: #262525;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+
+        .header .subtitle {
+            color: #948F8D;
+            font-size: 15px;
+        }
+
+        .divider {
+            height: 1px;
+            background: #ECEAE8;
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 15px;
+            font-weight: 700;
+            color: #262525;
+            margin-bottom: 10px;
+        }
+
+        .form-group label .required {
+            color: #FF5E27;
+            margin-left: 2px;
+        }
+
+        /* 별점 */
+        .star-rating {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .star-rating input { display: none; }
+
+        .star-rating label {
+            font-size: 36px;
+            color: #D5D2CF;
+            cursor: pointer;
+            transition: color 0.15s;
+            margin-bottom: 0;
+        }
+
+        .star-rating label:hover,
+        .star-rating label:hover ~ label,
+        .star-rating input:checked ~ label {
+            color: #D5D2CF;
+        }
+
+        .star-rating:has(input:checked) label {
+            color: #D5D2CF;
+        }
+
+        .star-rating input:checked + label,
+        .star-rating input:checked + label ~ .star-prev {
+            color: #FF5E27;
+        }
+
+        /* 별점을 역순으로 처리하기 위한 flex */
+        .star-rating {
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+        }
+
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: #FF5E27 !important;
+        }
+
+        .star-rating input:checked ~ label {
+            color: #FF5E27 !important;
+        }
+
+        /* 라디오 그룹 */
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border: 1px solid #ECEAE8;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .radio-option:hover {
+            border-color: #FF5E27;
+            background: #FFFAF8;
+        }
+
+        .radio-option input {
+            margin-right: 12px;
+            accent-color: #FF5E27;
+            width: 18px;
+            height: 18px;
+        }
+
+        .radio-option span {
+            font-size: 14px;
+            color: #595453;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #D5D2CF;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+            background: #FFFFFF;
+            color: #262525;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group textarea:focus {
+            border-color: #FF5E27;
+            box-shadow: 0 0 0 3px rgba(255, 94, 39, 0.1);
+        }
+
+        .form-group textarea::placeholder { color: #948F8D; }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: #FF5E27;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 8px;
+            font-family: inherit;
+        }
+
+        .submit-btn:hover { background: #E5531F; }
+        .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .success-message .check-icon {
+            width: 64px;
+            height: 64px;
+            background: #FF5E27;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .success-message .check-icon svg {
+            width: 32px;
+            height: 32px;
+            stroke: white;
+            stroke-width: 3;
+            fill: none;
+        }
+
+        .success-message h2 {
+            color: #262525;
+            font-size: 24px;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+
+        .success-message p {
+            color: #948F8D;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 32px 24px; }
+            .header h1 { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="formSection">
+            <div class="header">
+                <div class="brand">D.CAMP</div>
+                <h1>바이브코딩 교육 만족도 조사</h1>
+                <p class="subtitle">소중한 의견을 들려주세요</p>
+            </div>
+
+            <div class="divider"></div>
+
+            <form id="surveyForm" onsubmit="handleSubmit(event)">
+                <input type="hidden" name="email" id="emailField">
+
+                <div class="form-group">
+                    <label>전반적인 만족도 <span class="required">*</span></label>
+                    <div class="star-rating">
+                        <input type="radio" name="rating" id="star5" value="5" required>
+                        <label for="star5">&#9733;</label>
+                        <input type="radio" name="rating" id="star4" value="4">
+                        <label for="star4">&#9733;</label>
+                        <input type="radio" name="rating" id="star3" value="3">
+                        <label for="star3">&#9733;</label>
+                        <input type="radio" name="rating" id="star2" value="2">
+                        <label for="star2">&#9733;</label>
+                        <input type="radio" name="rating" id="star1" value="1">
+                        <label for="star1">&#9733;</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>교육 난이도는 어땠나요? <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="difficulty" value="매우 쉬움" required>
+                            <span>매우 쉬웠어요</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="difficulty" value="적당함">
+                            <span>적당했어요</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="difficulty" value="어려움">
+                            <span>조금 어려웠어요</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="difficulty" value="매우 어려움">
+                            <span>매우 어려웠어요</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>다음 교육에도 참여할 의향이 있나요? <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="willReturn" value="예" required>
+                            <span>네, 꼭 참여하고 싶어요</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="willReturn" value="아마도">
+                            <span>주제에 따라 참여할 것 같아요</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="willReturn" value="아니오">
+                            <span>참여하지 않을 것 같아요</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>가장 좋았던 점</label>
+                    <textarea name="bestPart" placeholder="자유롭게 작성해주세요"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>개선이 필요한 점</label>
+                    <textarea name="improvement" placeholder="자유롭게 작성해주세요"></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">제출하기</button>
+            </form>
+        </div>
+
+        <div class="success-message" id="successSection">
+            <div class="check-icon">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <h2>감사합니다!</h2>
+            <p>소중한 의견이 제출되었습니다.<br>더 좋은 교육으로 보답하겠습니다.</p>
+        </div>
+    </div>
+
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwreSGq3NFJGX8sKM30c-ANx8tR0oArVOGm0G6zNdv-9u71JWIy74aiyclrDcrOD-whTw/exec';
+
+        // URL에서 이메일 파라미터 읽기
+        const params = new URLSearchParams(window.location.search);
+        document.getElementById('emailField').value = params.get('email') || '';
+
+        async function handleSubmit(e) {
+            e.preventDefault();
+
+            const form = e.target;
+            const btn = document.getElementById('submitBtn');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>제출 중...';
+
+            const data = {
+                action: 'survey',
+                email: form.email.value,
+                rating: form.rating.value,
+                difficulty: form.difficulty.value,
+                willReturn: form.willReturn.value,
+                bestPart: form.bestPart.value.trim(),
+                improvement: form.improvement.value.trim(),
+                timestamp: new Date().toLocaleString('ko-KR')
+            };
+
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            } catch (error) {
+                console.warn('전송 실패:', error);
+            }
+
+            setTimeout(() => {
+                document.getElementById('formSection').style.display = 'none';
+                document.getElementById('successSection').style.display = 'block';
+            }, 600);
+        }
+    </script>
+</body>
+</html>

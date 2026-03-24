@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>신청 현황 | D.CAMP 바이브코딩</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/sun-typeface/SUIT/fonts/variable/woff2/SUIT-Variable.css');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'SUIT Variable', 'Segoe UI', -apple-system, sans-serif;
+            background: #F5F1ED;
+            min-height: 100vh;
+            padding: 32px 24px;
+            color: #595453;
+            line-height: 1.6;
+            letter-spacing: -0.16px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: #262525;
+            color: white;
+            padding: 32px 40px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-left .brand {
+            font-size: 12px;
+            font-weight: 700;
+            color: #FF5E27;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: #FFFFFF;
+        }
+
+        .header .count {
+            background: #FF5E27;
+            padding: 8px 24px;
+            border-radius: 48px;
+            font-size: 16px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar button {
+            padding: 10px 20px;
+            border: 1px solid #D5D2CF;
+            border-radius: 6px;
+            background: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            color: #595453;
+        }
+
+        .toolbar button:hover {
+            border-color: #FF5E27;
+            color: #FF5E27;
+        }
+
+        .toolbar button.primary {
+            background: #FF5E27;
+            color: white;
+            border-color: #FF5E27;
+        }
+
+        .toolbar button.primary:hover {
+            background: #E5531F;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.08);
+            color: #948F8D;
+            font-size: 16px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.08);
+        }
+        .empty-state .icon { font-size: 56px; margin-bottom: 16px; opacity: 0.6; }
+        .empty-state p { font-size: 16px; color: #948F8D; }
+
+        .table-wrap {
+            background: white;
+            border-radius: 8px;
+            overflow-x: auto;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead { background: #FAFAFA; }
+
+        th {
+            padding: 14px 12px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 700;
+            color: #948F8D;
+            border-bottom: 1px solid #ECEAE8;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 14px 12px;
+            font-size: 14px;
+            color: #595453;
+            border-bottom: 1px solid #F5F1ED;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        td strong { color: #262525; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #FDFCFB; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge.없음 { background: #ECEAE8; color: #595453; }
+        .badge.초급 { background: #E3F2FD; color: #0172CB; }
+        .badge.중급 { background: #FFF3E0; color: #E65100; }
+        .badge.고급 { background: #FCE4EC; color: #C62828; }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 48px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-badge.대기 { background: #ECEAE8; color: #948F8D; }
+        .status-badge.합격 { background: #E8F5E9; color: #2E7D32; }
+        .status-badge.불합격 { background: #FFF5F5; color: #F93232; }
+
+        .action-btns {
+            display: flex;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-accept, .btn-reject, .btn-survey {
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-accept {
+            background: #FF5E27;
+            color: white;
+        }
+
+        .btn-accept:hover { background: #E5531F; }
+
+        .btn-reject {
+            background: white;
+            color: #595453;
+            border: 1px solid #D5D2CF;
+        }
+
+        .btn-reject:hover {
+            border-color: #F93232;
+            color: #F93232;
+        }
+
+        .btn-survey {
+            background: #262525;
+            color: white;
+        }
+
+        .btn-survey:hover { background: #595453; }
+
+        .btn-accept:disabled, .btn-reject:disabled, .btn-survey:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .no-wrap { white-space: nowrap; }
+
+        /* 토스트 알림 */
+        .toast {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.success { background: #262525; }
+        .toast.error { background: #F93232; }
+
+        @media (max-width: 768px) {
+            body { padding: 16px 12px; }
+            .header { padding: 24px; }
+            .header h1 { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <div class="brand">D.CAMP</div>
+                <h1>바이브코딩 교육 - 신청 현황</h1>
+            </div>
+            <div class="count" id="totalCount">0명</div>
+        </div>
+
+        <div class="toolbar">
+            <button class="primary" onclick="sendSurveyAll()">합격자 전체 만족도 조사 발송</button>
+            <button onclick="downloadCSV()">CSV 다운로드</button>
+            <button onclick="loadData()">새로고침</button>
+        </div>
+
+        <div id="content">
+            <div class="loading">불러오는 중...</div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwreSGq3NFJGX8sKM30c-ANx8tR0oArVOGm0G6zNdv-9u71JWIy74aiyclrDcrOD-whTw/exec';
+        const SURVEY_URL = window.location.origin + '/survey';
+
+        let registrations = [];
+
+        async function loadData() {
+            const content = document.getElementById('content');
+            content.innerHTML = '<div class="loading">불러오는 중...</div>';
+
+            try {
+                const response = await fetch(SCRIPT_URL);
+                registrations = await response.json();
+            } catch (error) {
+                registrations = JSON.parse(localStorage.getItem('vibeCodingRegistrations') || '[]');
+            }
+
+            renderTable();
+        }
+
+        function renderTable() {
+            const content = document.getElementById('content');
+            const totalCount = document.getElementById('totalCount');
+
+            totalCount.textContent = registrations.length + '명';
+
+            if (registrations.length === 0) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📭</div>
+                        <p>아직 신청 내역이 없습니다</p>
+                    </div>`;
+                return;
+            }
+
+            const sorted = [...registrations].reverse();
+
+            let html = `<div class="table-wrap"><table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>이름</th>
+                        <th>이메일</th>
+                        <th>연락처</th>
+                        <th>소속</th>
+                        <th>경험</th>
+                        <th>상태</th>
+                        <th>처리</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+            sorted.forEach((r, i) => {
+                const num = registrations.length - i;
+                const status = r.status || '대기';
+                const isAccepted = status === '합격';
+                const isDone = status === '합격' || status === '불합격';
+                const idx = registrations.length - 1 - i;
+
+                html += `<tr>
+                    <td>${num}</td>
+                    <td><strong>${esc(r.name)}</strong></td>
+                    <td>${esc(r.email)}</td>
+                    <td class="no-wrap">${esc(r.phone)}</td>
+                    <td>${esc(r.organization || '-')}</td>
+                    <td><span class="badge ${esc(r.experience)}">${esc(r.experience)}</span></td>
+                    <td><span class="status-badge ${esc(status)}">${esc(status)}</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn-accept" onclick="notify(${idx}, 'accepted')" ${isDone ? 'disabled' : ''}>합격</button>
+                            <button class="btn-reject" onclick="notify(${idx}, 'rejected')" ${isDone ? 'disabled' : ''}>불합격</button>
+                            <button class="btn-survey" onclick="sendSurvey(${idx})" ${isAccepted ? '' : 'disabled'}>설문</button>
+                        </div>
+                    </td>
+                </tr>`;
+            });
+
+            html += '</tbody></table></div>';
+            content.innerHTML = html;
+        }
+
+        async function notify(index, status) {
+            const r = registrations[index];
+            const label = status === 'accepted' ? '합격' : '불합격';
+
+            if (!confirm(`${r.name}님에게 ${label} 안내 메일을 발송하시겠습니까?`)) return;
+
+            const row = document.querySelectorAll('tbody tr')[registrations.length - 1 - index];
+            const btns = row.querySelectorAll('button');
+            btns.forEach(b => { b.disabled = true; });
+
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'notify',
+                        name: r.name,
+                        email: r.email,
+                        status: status
+                    })
+                });
+
+                registrations[index].status = label;
+                renderTable();
+                showToast(`${r.name}님에게 ${label} 안내 메일을 발송했습니다.`, 'success');
+            } catch (error) {
+                showToast('메일 발송에 실패했습니다.', 'error');
+                btns.forEach(b => { b.disabled = false; });
+            }
+        }
+
+        async function sendSurvey(index) {
+            const r = registrations[index];
+
+            if (!confirm(`${r.name}님에게 만족도 조사 메일을 발송하시겠습니까?`)) return;
+
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'sendSurvey',
+                        name: r.name,
+                        email: r.email,
+                        surveyUrl: SURVEY_URL
+                    })
+                });
+
+                showToast(`${r.name}님에게 만족도 조사 메일을 발송했습니다.`, 'success');
+            } catch (error) {
+                showToast('메일 발송에 실패했습니다.', 'error');
+            }
+        }
+
+        async function sendSurveyAll() {
+            const accepted = registrations.filter(r => r.status === '합격');
+
+            if (accepted.length === 0) {
+                showToast('합격자가 없습니다.', 'error');
+                return;
+            }
+
+            if (!confirm(`합격자 ${accepted.length}명에게 만족도 조사 메일을 발송하시겠습니까?`)) return;
+
+            let count = 0;
+            for (const r of accepted) {
+                try {
+                    await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            action: 'sendSurvey',
+                            name: r.name,
+                            email: r.email,
+                            surveyUrl: SURVEY_URL
+                        })
+                    });
+                    count++;
+                } catch (error) {
+                    console.warn('발송 실패:', r.email);
+                }
+            }
+
+            showToast(`${count}명에게 만족도 조사 메일을 발송했습니다.`, 'success');
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type + ' show';
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+
+        function esc(str) {
+            if (str === undefined || str === null) return '';
+            const div = document.createElement('div');
+            div.textContent = String(str);
+            return div.innerHTML;
+        }
+
+        function downloadCSV() {
+            if (registrations.length === 0) { alert('다운로드할 데이터가 없습니다.'); return; }
+
+            const BOM = '\uFEFF';
+            const headers = ['이름','이메일','연락처','소속','코딩경험','참여동기','신청시간','상태'];
+            const rows = registrations.map(r =>
+                [r.name, r.email, r.phone, r.organization, r.experience, r.motivation, r.timestamp, r.status || '대기']
+                    .map(v => '"' + (v || '').replace(/"/g, '""') + '"')
+                    .join(',')
+            );
+
+            const csv = BOM + headers.join(',') + '\n' + rows.join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '바이브코딩_신청현황.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        loadData();
+    </script>
+</body>
+</html>

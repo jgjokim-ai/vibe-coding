@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>바이브코딩 교육 참가 신청 | D.CAMP</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/sun-typeface/SUIT/fonts/variable/woff2/SUIT-Variable.css');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SUIT Variable', 'Segoe UI', -apple-system, sans-serif;
+            background: #F5F1ED;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #595453;
+            line-height: 1.6;
+            letter-spacing: -0.16px;
+        }
+
+        .container {
+            background: #FFFFFF;
+            border-radius: 8px;
+            padding: 48px 40px;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .header .brand {
+            font-size: 13px;
+            font-weight: 700;
+            color: #FF5E27;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #262525;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+
+        .header .subtitle {
+            color: #948F8D;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .header .date-badge {
+            display: inline-block;
+            background: #262525;
+            color: #FFFFFF;
+            padding: 6px 18px;
+            border-radius: 48px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 16px;
+        }
+
+        .divider {
+            height: 1px;
+            background: #ECEAE8;
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #262525;
+            margin-bottom: 6px;
+        }
+
+        .form-group label .required {
+            color: #FF5E27;
+            margin-left: 2px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #D5D2CF;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+            background: #FFFFFF;
+            color: #262525;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #FF5E27;
+            box-shadow: 0 0 0 3px rgba(255, 94, 39, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #948F8D;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: #FF5E27;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 8px;
+            font-family: inherit;
+        }
+
+        .submit-btn:hover {
+            background: #E5531F;
+        }
+
+        .submit-btn:active {
+            background: #ED4411;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 성공 메시지 */
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .success-message .check-icon {
+            width: 64px;
+            height: 64px;
+            background: #FF5E27;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .success-message .check-icon svg {
+            width: 32px;
+            height: 32px;
+            stroke: white;
+            stroke-width: 3;
+            fill: none;
+        }
+
+        .success-message h2 {
+            color: #262525;
+            font-size: 24px;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+
+        .success-message p {
+            color: #948F8D;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* 에러 메시지 */
+        .error-message {
+            display: none;
+            background: #FFF5F5;
+            border: 1px solid #FED7D7;
+            color: #F93232;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        /* 로딩 스피너 */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 32px 24px;
+            }
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 신청 폼 -->
+        <div id="formSection">
+            <div class="header">
+                <div class="brand">D.CAMP</div>
+                <h1>바이브코딩 교육</h1>
+                <p class="subtitle">AI와 함께하는 새로운 코딩 경험<br>누구나 참여할 수 있습니다</p>
+                <span class="date-badge">2025년 3월 24일 (화)</span>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="error-message" id="errorMsg"></div>
+
+            <form id="registerForm" onsubmit="handleSubmit(event)">
+                <div class="form-group">
+                    <label>이름 <span class="required">*</span></label>
+                    <input type="text" name="name" placeholder="홍길동" required>
+                </div>
+
+                <div class="form-group">
+                    <label>이메일 <span class="required">*</span></label>
+                    <input type="email" name="email" placeholder="example@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label>연락처 <span class="required">*</span></label>
+                    <input type="tel" name="phone" placeholder="010-1234-5678" required>
+                </div>
+
+                <div class="form-group">
+                    <label>소속 (회사/학교)</label>
+                    <input type="text" name="organization" placeholder="소속을 입력해주세요">
+                </div>
+
+                <div class="form-group">
+                    <label>코딩 경험 <span class="required">*</span></label>
+                    <select name="experience" required>
+                        <option value="">선택해주세요</option>
+                        <option value="없음">전혀 없음</option>
+                        <option value="초급">초급 (간단한 코드 작성 가능)</option>
+                        <option value="중급">중급 (프로젝트 경험 있음)</option>
+                        <option value="고급">고급 (실무 개발 경험)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>참여 동기 / 기대하는 점</label>
+                    <textarea name="motivation" placeholder="자유롭게 작성해주세요"></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">참가 신청하기</button>
+            </form>
+        </div>
+
+        <!-- 성공 메시지 -->
+        <div class="success-message" id="successSection">
+            <div class="check-icon">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <h2>신청이 완료되었습니다!</h2>
+            <p>바이브코딩 교육에 참가 신청해주셔서 감사합니다.<br>입력하신 이메일로 안내를 드리겠습니다.</p>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // Google Apps Script 웹앱 URL을 아래에 붙여넣으세요
+        // ============================================================
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwreSGq3NFJGX8sKM30c-ANx8tR0oArVOGm0G6zNdv-9u71JWIy74aiyclrDcrOD-whTw/exec';
+
+        async function handleSubmit(e) {
+            e.preventDefault();
+
+            const form = e.target;
+            const btn = document.getElementById('submitBtn');
+            const errorMsg = document.getElementById('errorMsg');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>신청 중...';
+            errorMsg.style.display = 'none';
+
+            const data = {
+                name: form.name.value.trim(),
+                email: form.email.value.trim(),
+                phone: form.phone.value.trim(),
+                organization: form.organization.value.trim(),
+                experience: form.experience.value,
+                motivation: form.motivation.value.trim(),
+                timestamp: new Date().toLocaleString('ko-KR')
+            };
+
+            // localStorage에 백업 저장
+            const registrations = JSON.parse(localStorage.getItem('vibeCodingRegistrations') || '[]');
+            registrations.push(data);
+            localStorage.setItem('vibeCodingRegistrations', JSON.stringify(registrations));
+
+            // Google Sheets 연동
+            if (GOOGLE_SCRIPT_URL) {
+                try {
+                    await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                } catch (error) {
+                    console.warn('Google Sheets 전송 실패:', error);
+                }
+            }
+
+            setTimeout(() => {
+                document.getElementById('formSection').style.display = 'none';
+                document.getElementById('successSection').style.display = 'block';
+            }, 600);
+        }
+    </script>
+</body>
+</html>
